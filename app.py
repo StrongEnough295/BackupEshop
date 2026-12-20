@@ -107,6 +107,39 @@ CATALOG = [
         "icon": "gd.png",
         "description": "A Geometry Dash loader for the switch.",
         "color": "#074E6A"
+    },
+    {
+        "id": "checkpoint",
+        "title": "Checkpoint",
+        "developer": "BernardoGiordano",
+        "version": "5.3.0",
+        "category": "Save Managers",
+        "filename": "checkpoint.nro",
+        "icon": "checkpoint.png",
+        "description": "A fast and simple homebrew save management framework for 3DS and Switch, written in C++.",
+        "color": "#CFF4F1"
+    },
+    {
+        "id": "cyberfoil",
+        "title": "Cyberfoil",
+        "developer": "luketanti",
+        "version": "1.5.1",
+        "category": "Utilities",
+        "filename": "cyberfoil.nro",
+        "icon": "cyberfoil.png",
+        "description": "Simple homebrew file installer",
+        "color": "#000000"
+    },
+    {
+        "id": "modmanager",
+        "title": "SimpleModManager",
+        "developer": "nadrino",
+        "version": "2.1.4",
+        "category": "Utilities",
+        "filename": "SimpleModManager.nro",
+        "icon": "modmanager.png",
+        "description": "SimpleModManager is an homebrew app for the Nintendo Switch CFW : Atmosphere. It allows to manage your mods (via LayeredFS).",
+        "color": "#67B83C"
     }
 ]
 
