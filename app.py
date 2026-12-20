@@ -44,13 +44,13 @@ CATALOG = [
     },
     {
         "id": "eshoplatest",
-        "title": "Switcheshop",
+        "title": "Backup eShop",
         "developer": "StrongEnough",
-        "version": "0.0.1",
+        "version": "0.1.0",
         "category": "Utilities",
         "filename": "Switcheshop.nro",
         "icon": "switcheshop.png",
-        "description": "Latest version of Switcheshop.",
+        "description": "Latest version of Buckup eShop.",
         "color": "#FFA500"
     }
 ]
