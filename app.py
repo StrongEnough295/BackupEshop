@@ -63,6 +63,39 @@ CATALOG = [
         "icon": "buttonbreakswitch.png",
         "description": "Button Break... but for the Switch!",
         "color": "#008000"
+    },
+    {
+        "id": "hbmenu",
+        "title": "Homebrew Menu",
+        "developer": "switchbrew",
+        "version": "3.6.1",
+        "category": "HB launchers",
+        "filename": "hbmenu.nro",
+        "icon": "hbmenu.png",
+        "description": "See Homebrew Applications for SD layout and applications, etc.",
+        "color": "#60CCCC"
+    },
+    {
+        "id": "sphaira",
+        "title": "Sphaira",
+        "developer": "NaGaa95",
+        "version": "1.1.4",
+        "category": "HB launchers",
+        "filename": "sphaira.nro",
+        "icon": "sphaira.png",
+        "description": "A homebrew menu for the Nintendo Switch.",
+        "color": "#22D172"
+    },
+    {
+        "id": "nxthemes",
+        "title": "SwitchThemesInjector",
+        "developer": "exelix11",
+        "version": "3.0.2",
+        "category": "Utilities",
+        "filename": "NXThemesInstaller.nro",
+        "icon": "nxthemesinjector.png",
+        "description": "A custom theme installer",
+        "color": "#000000"
     }
 ]
 
