@@ -13,7 +13,7 @@ CATALOG = [
         "id": "eshoplatest",
         "title": "Backup eShop",
         "developer": "StrongEnough",
-        "version": "0.2.1",
+        "version": "0.3.0",
         "category": "Utilities",
         "filename": "Switcheshop.nro",
         "icon": "switcheshop.png",
