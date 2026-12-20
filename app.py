@@ -52,6 +52,17 @@ CATALOG = [
         "icon": "switcheshop.png",
         "description": "Latest version of Buckup eShop.",
         "color": "#FFA500"
+    },
+     {
+        "id": "buttonbreakswitch",
+        "title": "ButtonBreakSwitch",
+        "developer": "StrongEnough",
+        "version": "1.0.0",
+        "category": "Games",
+        "filename": "ButtonBreakSwitch.nro",
+        "icon": "buttonbreakswitch.png",
+        "description": "Button Break... but for the Switch!",
+        "color": "#008000"
     }
 ]
 
