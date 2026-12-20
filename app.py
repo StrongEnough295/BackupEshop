@@ -1,10 +1,13 @@
 import os
+import json
 from flask import Flask, jsonify, send_from_directory, abort
 
 app = Flask(__name__)
 BASE_DIR = os.path.dirname(__file__)
 DOWNLOAD_FOLDER = os.path.join(BASE_DIR, "downloads")
 ICON_FOLDER = os.path.join(BASE_DIR, "icons")
+STATS_FILE = os.path.join(BASE_DIR, "downloads_count.json")
+
 os.makedirs(DOWNLOAD_FOLDER, exist_ok=True)
 os.makedirs(ICON_FOLDER, exist_ok=True)
 
@@ -17,7 +20,7 @@ CATALOG = [
         "category": "Utilities",
         "filename": "Switcheshop.nro",
         "icon": "switcheshop.png",
-        "description": "Latest version of Buckup eShop.",
+        "description": "Latest version of Backup eShop.",
         "color": "#FFA500"
     },
     {
@@ -53,7 +56,7 @@ CATALOG = [
         "description": "Browse and install open-source homebrew apps directly on your Switch.",
         "color": "#e60012"
     },
-     {
+    {
         "id": "buttonbreakswitch",
         "title": "ButtonBreakSwitch",
         "developer": "StrongEnough",
@@ -143,9 +146,31 @@ CATALOG = [
     }
 ]
 
+def load_counts():
+    if not os.path.isfile(STATS_FILE):
+        return {}
+    try:
+        with open(STATS_FILE, "r") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+def save_counts(counts):
+    try:
+        with open(STATS_FILE, "w") as f:
+            json.dump(counts, f, indent=2)
+    except Exception:
+        pass
+
 @app.route("/api/catalog")
 def api_catalog():
-    return jsonify(CATALOG)
+    counts = load_counts()
+    result = []
+    for item in CATALOG:
+        entry = dict(item)
+        entry["downloads"] = counts.get(item["filename"], 0)
+        result.append(entry)
+    return jsonify(result)
 
 @app.route("/icons/<filename>")
 def get_icon(filename):
@@ -161,6 +186,9 @@ def download_file(filename):
     file_path = os.path.join(DOWNLOAD_FOLDER, safe_name)
     if not os.path.isfile(file_path):
         abort(404)
+    counts = load_counts()
+    counts[safe_name] = counts.get(safe_name, 0) + 1
+    save_counts(counts)
     return send_from_directory(DOWNLOAD_FOLDER, safe_name, as_attachment=True)
 
 if __name__ == "__main__":
