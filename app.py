@@ -10,15 +10,15 @@ os.makedirs(ICON_FOLDER, exist_ok=True)
 
 CATALOG = [
     {
-        "id": "hb-appstore",
-        "title": "Homebrew App Store",
-        "developer": "4TU Team",
-        "version": "2.3.2",
+        "id": "eshoplatest",
+        "title": "Backup eShop",
+        "developer": "StrongEnough",
+        "version": "0.1.0",
         "category": "Utilities",
-        "filename": "appstore.nro",
-        "icon": "appstore.png",
-        "description": "Browse and install open-source homebrew apps directly on your Switch.",
-        "color": "#e60012"
+        "filename": "Switcheshop.nro",
+        "icon": "switcheshop.png",
+        "description": "Latest version of Buckup eShop.",
+        "color": "#FFA500"
     },
     {
         "id": "nx-shell",
@@ -43,15 +43,15 @@ CATALOG = [
         "color": "#ADD8E6"
     },
     {
-        "id": "eshoplatest",
-        "title": "Backup eShop",
-        "developer": "StrongEnough",
-        "version": "0.1.0",
+        "id": "hb-appstore",
+        "title": "Homebrew App Store",
+        "developer": "4TU Team",
+        "version": "2.3.2",
         "category": "Utilities",
-        "filename": "Switcheshop.nro",
-        "icon": "switcheshop.png",
-        "description": "Latest version of Buckup eShop.",
-        "color": "#FFA500"
+        "filename": "appstore.nro",
+        "icon": "appstore.png",
+        "description": "Browse and install open-source homebrew apps directly on your Switch.",
+        "color": "#e60012"
     },
      {
         "id": "buttonbreakswitch",
