@@ -41,6 +41,7 @@ struct ProgressContext {
     TTF_Font* fontSmall;
     AppItem item;
     Uint32 lastDrawTick;
+    bool darkMode;
 };
 
 static size_t WriteMemoryCallback(void* contents, size_t size, size_t nmemb, void* userp) {
@@ -72,42 +73,6 @@ void drawText(SDL_Renderer* renderer, TTF_Font* font, const char* text, int x, i
     SDL_FreeSurface(surf);
 }
 
-SDL_Texture* fetchIconTexture(SDL_Renderer* renderer, const std::string& iconName) {
-    if (iconName.empty()) return NULL;
-
-    std::string url = std::string(SERVER_BASE) + "/icons/" + iconName;
-    CURL* curl = curl_easy_init();
-    if (!curl) return NULL;
-
-    struct MemoryStruct chunk;
-    chunk.memory = (char*)malloc(1);
-    chunk.size = 0;
-
-    curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
-    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, WriteMemoryCallback);
-    curl_easy_setopt(curl, CURLOPT_WRITEDATA, (void*)&chunk);
-    curl_easy_setopt(curl, CURLOPT_FAILONERROR, 1L);
-    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 3L);
-
-    CURLcode res = curl_easy_perform(curl);
-    curl_easy_cleanup(curl);
-
-    SDL_Texture* tex = NULL;
-    if (res == CURLE_OK && chunk.size > 0) {
-        SDL_RWops* rw = SDL_RWFromConstMem(chunk.memory, chunk.size);
-        if (rw) {
-            SDL_Surface* surf = IMG_Load_RW(rw, 1);
-            if (surf) {
-                tex = SDL_CreateTextureFromSurface(renderer, surf);
-                SDL_FreeSurface(surf);
-            }
-        }
-    }
-
-    free(chunk.memory);
-    return tex;
-}
-
 static int DownloadProgressCallback(void* clientp, curl_off_t dltotal, curl_off_t dlnow, curl_off_t ultotal, curl_off_t ulnow) {
     if (!appletMainLoop()) return 1;
 
@@ -116,19 +81,24 @@ static int DownloadProgressCallback(void* clientp, curl_off_t dltotal, curl_off_
     if (now - ctx->lastDrawTick < 80 && dlnow < dltotal) return 0;
     ctx->lastDrawTick = now;
 
+    SDL_Color modalBg = ctx->darkMode ? SDL_Color{ 44, 44, 46, 255 } : SDL_Color{ 255, 255, 255, 255 };
+    SDL_Color titleCol = ctx->darkMode ? SDL_Color{ 245, 245, 247, 255 } : SDL_Color{ 45, 45, 45, 255 };
+    SDL_Color descCol = ctx->darkMode ? SDL_Color{ 200, 200, 205, 255 } : SDL_Color{ 70, 70, 70, 255 };
+    SDL_Color barTrack = ctx->darkMode ? SDL_Color{ 70, 70, 75, 255 } : SDL_Color{ 225, 225, 225, 255 };
+
     SDL_Rect modal = { 340, 170, 600, 360 };
-    SDL_SetRenderDrawColor(ctx->renderer, 255, 255, 255, 255);
+    SDL_SetRenderDrawColor(ctx->renderer, modalBg.r, modalBg.g, modalBg.b, 255);
     SDL_RenderFillRect(ctx->renderer, &modal);
 
-    drawText(ctx->renderer, ctx->fontLarge, ctx->item.title.c_str(), 370, 200, { 45, 45, 45, 255 });
+    drawText(ctx->renderer, ctx->fontLarge, ctx->item.title.c_str(), 370, 200, titleCol);
     drawText(ctx->renderer, ctx->fontSmall, ctx->item.developer.c_str(), 370, 245, { 255, 123, 0, 255 });
-    drawText(ctx->renderer, ctx->fontSmall, ctx->item.description.c_str(), 370, 285, { 70, 70, 70, 255 }, 540);
+    drawText(ctx->renderer, ctx->fontSmall, ctx->item.description.c_str(), 370, 285, descCol, 540);
 
     float progress = (dltotal > 0) ? (float)dlnow / (float)dltotal : 0.0f;
     if (progress > 1.0f) progress = 1.0f;
 
     SDL_Rect barBg = { 370, 415, 540, 24 };
-    SDL_SetRenderDrawColor(ctx->renderer, 225, 225, 225, 255);
+    SDL_SetRenderDrawColor(ctx->renderer, barTrack.r, barTrack.g, barTrack.b, 255);
     SDL_RenderFillRect(ctx->renderer, &barBg);
 
     SDL_Rect barFill = { 370, 415, (int)(540 * progress), 24 };
@@ -145,7 +115,7 @@ static int DownloadProgressCallback(void* clientp, curl_off_t dltotal, curl_off_
     else {
         snprintf(pctBuf, sizeof(pctBuf), "Downloading... %.2f MB", (double)dlnow / (1024.0 * 1024.0));
     }
-    drawText(ctx->renderer, ctx->fontSmall, pctBuf, 370, 450, { 45, 45, 45, 255 });
+    drawText(ctx->renderer, ctx->fontSmall, pctBuf, 370, 450, titleCol);
 
     SDL_RenderPresent(ctx->renderer);
     return 0;
@@ -178,6 +148,43 @@ void freeCatalogTextures(std::vector<AppItem>& items) {
     }
 }
 
+SDL_Texture* fetchIconTexture(SDL_Renderer* renderer, const std::string& iconName) {
+    if (iconName.empty()) return NULL;
+
+    std::string url = std::string(SERVER_BASE) + "/icons/" + iconName;
+    CURL* curl = curl_easy_init();
+    if (!curl) return NULL;
+
+    struct MemoryStruct chunk;
+    chunk.memory = (char*)malloc(1);
+    chunk.size = 0;
+
+    curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
+    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, WriteMemoryCallback);
+    curl_easy_setopt(curl, CURLOPT_WRITEDATA, (void*)&chunk);
+    curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 0L);
+    curl_easy_setopt(curl, CURLOPT_FAILONERROR, 1L);
+    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 5L);
+
+    CURLcode res = curl_easy_perform(curl);
+    curl_easy_cleanup(curl);
+
+    SDL_Texture* tex = NULL;
+    if (res == CURLE_OK && chunk.size > 0) {
+        SDL_RWops* rw = SDL_RWFromConstMem(chunk.memory, chunk.size);
+        if (rw) {
+            SDL_Surface* surf = IMG_Load_RW(rw, 1);
+            if (surf) {
+                tex = SDL_CreateTextureFromSurface(renderer, surf);
+                SDL_FreeSurface(surf);
+            }
+        }
+    }
+
+    free(chunk.memory);
+    return tex;
+}
+
 std::vector<AppItem> fetchCatalog(std::string& statusMsg, SDL_Renderer* renderer) {
     std::vector<AppItem> items;
     CURL* curl = curl_easy_init();
@@ -193,7 +200,8 @@ std::vector<AppItem> fetchCatalog(std::string& statusMsg, SDL_Renderer* renderer
     curl_easy_setopt(curl, CURLOPT_URL, CATALOG_URL);
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, WriteMemoryCallback);
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, (void*)&chunk);
-    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 5L);
+    curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 0L);
+    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 15L);
 
     CURLcode res = curl_easy_perform(curl);
     if (res != CURLE_OK) {
@@ -243,7 +251,7 @@ std::vector<AppItem> fetchCatalog(std::string& statusMsg, SDL_Renderer* renderer
     return items;
 }
 
-bool downloadNro(const AppItem& item, std::string& dlStatus, SDL_Renderer* renderer, TTF_Font* fontLarge, TTF_Font* fontSmall) {
+bool downloadNro(const AppItem& item, std::string& dlStatus, SDL_Renderer* renderer, TTF_Font* fontLarge, TTF_Font* fontSmall, bool darkMode) {
     if (item.filename.empty()) {
         dlStatus = "No file listed for this item.";
         return false;
@@ -262,7 +270,7 @@ bool downloadNro(const AppItem& item, std::string& dlStatus, SDL_Renderer* rende
 
     setvbuf(fp, NULL, _IOFBF, 512 * 1024);
 
-    ProgressContext ctx = { renderer, fontLarge, fontSmall, item, 0 };
+    ProgressContext ctx = { renderer, fontLarge, fontSmall, item, 0, darkMode };
 
     appletSetAutoSleepDisabled(true);
 
@@ -272,6 +280,7 @@ bool downloadNro(const AppItem& item, std::string& dlStatus, SDL_Renderer* rende
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, fp);
     curl_easy_setopt(curl, CURLOPT_BUFFERSIZE, 512L * 1024L);
     curl_easy_setopt(curl, CURLOPT_TCP_NODELAY, 1L);
+    curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 0L);
     curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION, DownloadProgressCallback);
     curl_easy_setopt(curl, CURLOPT_XFERINFODATA, &ctx);
     curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
@@ -288,7 +297,7 @@ bool downloadNro(const AppItem& item, std::string& dlStatus, SDL_Renderer* rende
 
     if (res != CURLE_OK || httpCode != 200) {
         remove(outPath.c_str());
-        dlStatus = "Download failed (put " + item.filename + " in PC downloads/ folder)";
+        dlStatus = "Download failed (put " + item.filename + " in server downloads/ folder)";
         return false;
     }
 
@@ -327,9 +336,16 @@ int main(int argc, char* argv[]) {
     PadState pad;
     padInitializeDefault(&pad);
 
-    std::vector<std::string> tabs = { "Featured", "Games", "Utilities", "File Managers", "Save Managers" };
+    std::vector<std::string> tabs = { "Featured", "Games", "Utilities", "File Managers", "Save Managers", "HB launchers" };
     int activeTabIdx = 0;
-    bool sidebarFocused = true;
+    int focusZone = 0;
+    bool darkMode = false;
+
+    float scrollOffset = 0.0f;
+    float targetScroll = 0.0f;
+    bool isDragging = false;
+    int touchStartY = 0;
+    float dragStartScroll = 0.0f;
 
     std::string statusMsg = "Connecting...";
     std::string dlStatus = "";
@@ -352,46 +368,44 @@ int main(int argc, char* argv[]) {
         }
         if (visible.empty()) {
             selected = 0;
-            sidebarFocused = true;
+            if (focusZone == 1) focusZone = 0;
         }
         else if (selected >= (int)visible.size()) {
             selected = (int)visible.size() - 1;
         }
 
+        int totalRows = ((int)visible.size() + 2) / 3;
+        float maxScroll = (totalRows > 2) ? (float)((totalRows - 2) * 255) : 0.0f;
+
         while (SDL_PollEvent(&event)) {
             if (event.type == SDL_FINGERDOWN) {
                 int tx = (int)(event.tfinger.x * 1280.0f);
                 int ty = (int)(event.tfinger.y * 720.0f);
+                touchStartY = ty;
+                dragStartScroll = targetScroll;
+                isDragging = false;
 
-                if (!showDetails) {
+                if (tx >= 1090 && tx <= 1250 && ty >= 30 && ty <= 70) {
+                    darkMode = !darkMode;
+                    focusZone = 2;
+                    if (sfxSelect) Mix_PlayChannel(-1, sfxSelect, 0);
+                }
+                else if (!showDetails) {
                     for (size_t t = 0; t < tabs.size(); t++) {
-                        int tabY = 110 + (t * 60);
-                        if (tx >= 20 && tx <= 230 && ty >= tabY && ty <= tabY + 48) {
+                        int tabY = 110 + (t * 56);
+                        if (tx >= 20 && tx <= 230 && ty >= tabY && ty <= tabY + 46) {
                             activeTabIdx = (int)t;
                             selected = 0;
-                            sidebarFocused = true;
+                            focusZone = 0;
+                            targetScroll = 0.0f;
                             if (sfxMove) Mix_PlayChannel(-1, sfxMove, 0);
-                        }
-                    }
-
-                    for (size_t i = 0; i < visible.size(); i++) {
-                        int col = i % 3;
-                        int row = i / 3;
-                        int cardX = 290 + (col * 315);
-                        int cardY = 130 + (row * 255);
-                        if (tx >= cardX && tx <= cardX + 295 && ty >= cardY && ty <= cardY + 230) {
-                            selected = (int)i;
-                            sidebarFocused = false;
-                            showDetails = true;
-                            dlStatus = "";
-                            if (sfxSelect) Mix_PlayChannel(-1, sfxSelect, 0);
                         }
                     }
                 }
                 else {
                     if (tx >= 370 && tx <= 600 && ty >= 465 && ty <= 505 && !visible.empty()) {
                         if (sfxSelect) Mix_PlayChannel(-1, sfxSelect, 0);
-                        downloadNro(*visible[selected], dlStatus, renderer, fontLarge, fontSmall);
+                        downloadNro(*visible[selected], dlStatus, renderer, fontLarge, fontSmall, darkMode);
                     }
                     else if ((tx >= 620 && tx <= 800 && ty >= 465 && ty <= 505) ||
                         (tx < 340 || tx > 940 || ty < 170 || ty > 530)) {
@@ -400,57 +414,151 @@ int main(int argc, char* argv[]) {
                     }
                 }
             }
+            else if (event.type == SDL_FINGERMOTION && !showDetails) {
+                int tx = (int)(event.tfinger.x * 1280.0f);
+                int ty = (int)(event.tfinger.y * 720.0f);
+                if (tx > 250 && abs(ty - touchStartY) > 12) {
+                    isDragging = true;
+                    targetScroll = dragStartScroll - (float)(ty - touchStartY);
+                    if (targetScroll < 0.0f) targetScroll = 0.0f;
+                    if (targetScroll > maxScroll) targetScroll = maxScroll;
+                }
+            }
+            else if (event.type == SDL_FINGERUP && !showDetails) {
+                if (!isDragging) {
+                    int tx = (int)(event.tfinger.x * 1280.0f);
+                    int ty = (int)(event.tfinger.y * 720.0f);
+                    if (tx > 250 && ty >= 115 && ty <= 660) {
+                        for (size_t i = 0; i < visible.size(); i++) {
+                            int col = i % 3;
+                            int row = i / 3;
+                            int cardX = 290 + (col * 315);
+                            int cardY = 130 + (row * 255) - (int)scrollOffset;
+                            if (tx >= cardX && tx <= cardX + 295 && ty >= cardY && ty <= cardY + 230) {
+                                selected = (int)i;
+                                focusZone = 1;
+                                showDetails = true;
+                                dlStatus = "";
+                                if (sfxSelect) Mix_PlayChannel(-1, sfxSelect, 0);
+                            }
+                        }
+                    }
+                }
+                isDragging = false;
+            }
         }
 
         if (!showDetails) {
-            if (sidebarFocused) {
+            bool movedSelection = false;
+
+            if (focusZone == 0) {
                 if ((kDown & HidNpadButton_AnyDown) && activeTabIdx + 1 < (int)tabs.size()) {
                     activeTabIdx++;
                     selected = 0;
+                    targetScroll = 0.0f;
                     if (sfxMove) Mix_PlayChannel(-1, sfxMove, 0);
                 }
-                if ((kDown & HidNpadButton_AnyUp) && activeTabIdx > 0) {
-                    activeTabIdx--;
-                    selected = 0;
+                else if (kDown & HidNpadButton_AnyUp) {
+                    if (activeTabIdx > 0) {
+                        activeTabIdx--;
+                        selected = 0;
+                        targetScroll = 0.0f;
+                    }
+                    else {
+                        focusZone = 2;
+                    }
                     if (sfxMove) Mix_PlayChannel(-1, sfxMove, 0);
                 }
-                if ((kDown & HidNpadButton_AnyRight) && !visible.empty()) {
-                    sidebarFocused = false;
-                    selected = 0;
+                else if (kDown & HidNpadButton_AnyRight) {
+                    if (!visible.empty()) {
+                        focusZone = 1;
+                        selected = 0;
+                        movedSelection = true;
+                    }
+                    else {
+                        focusZone = 2;
+                    }
                     if (sfxMove) Mix_PlayChannel(-1, sfxMove, 0);
                 }
             }
-            else {
+            else if (focusZone == 1) {
                 if (kDown & HidNpadButton_AnyLeft) {
                     if (selected % 3 == 0) {
-                        sidebarFocused = true;
+                        focusZone = 0;
                     }
                     else {
                         selected--;
+                        movedSelection = true;
                     }
                     if (sfxMove) Mix_PlayChannel(-1, sfxMove, 0);
                 }
-                if ((kDown & HidNpadButton_AnyRight) && selected + 1 < (int)visible.size()) {
+                else if ((kDown & HidNpadButton_AnyRight) && selected + 1 < (int)visible.size()) {
                     selected++;
+                    movedSelection = true;
                     if (sfxMove) Mix_PlayChannel(-1, sfxMove, 0);
                 }
-                if ((kDown & HidNpadButton_AnyDown) && selected + 3 < (int)visible.size()) {
+                else if ((kDown & HidNpadButton_AnyDown) && selected + 3 < (int)visible.size()) {
                     selected += 3;
+                    movedSelection = true;
                     if (sfxMove) Mix_PlayChannel(-1, sfxMove, 0);
                 }
-                if ((kDown & HidNpadButton_AnyUp) && selected - 3 >= 0) {
-                    selected -= 3;
+                else if (kDown & HidNpadButton_AnyUp) {
+                    if (selected - 3 >= 0) {
+                        selected -= 3;
+                        movedSelection = true;
+                    }
+                    else {
+                        focusZone = 2;
+                    }
                     if (sfxMove) Mix_PlayChannel(-1, sfxMove, 0);
                 }
-                if ((kDown & HidNpadButton_A) && !visible.empty()) {
+                else if ((kDown & HidNpadButton_A) && !visible.empty()) {
                     showDetails = true;
                     dlStatus = "";
                     if (sfxSelect) Mix_PlayChannel(-1, sfxSelect, 0);
                 }
             }
+            else if (focusZone == 2) {
+                if (kDown & HidNpadButton_AnyDown) {
+                    if (!visible.empty()) {
+                        focusZone = 1;
+                        movedSelection = true;
+                    }
+                    else {
+                        focusZone = 0;
+                    }
+                    if (sfxMove) Mix_PlayChannel(-1, sfxMove, 0);
+                }
+                else if (kDown & HidNpadButton_AnyLeft) {
+                    focusZone = 0;
+                    if (sfxMove) Mix_PlayChannel(-1, sfxMove, 0);
+                }
+                else if (kDown & HidNpadButton_A) {
+                    darkMode = !darkMode;
+                    if (sfxSelect) Mix_PlayChannel(-1, sfxSelect, 0);
+                }
+            }
+
+            if (movedSelection && !visible.empty()) {
+                int selRow = selected / 3;
+                float cardTop = (float)(selRow * 255);
+                float cardBottom = cardTop + 230.0f;
+                if (cardTop < targetScroll) {
+                    targetScroll = cardTop;
+                }
+                else if (cardBottom > targetScroll + 510.0f) {
+                    targetScroll = cardBottom - 510.0f;
+                }
+                if (targetScroll < 0.0f) targetScroll = 0.0f;
+                if (targetScroll > maxScroll) targetScroll = maxScroll;
+            }
 
             if (kDown & HidNpadButton_X) {
                 selected = 0;
+                focusZone = 0;
+                targetScroll = 0.0f;
+                scrollOffset = 0.0f;
+                visible.clear();
                 freeCatalogTextures(allCatalog);
                 allCatalog = fetchCatalog(statusMsg, renderer);
                 if (sfxSelect) Mix_PlayChannel(-1, sfxSelect, 0);
@@ -463,57 +571,80 @@ int main(int argc, char* argv[]) {
             }
             if ((kDown & HidNpadButton_Y) && !visible.empty()) {
                 if (sfxSelect) Mix_PlayChannel(-1, sfxSelect, 0);
-                downloadNro(*visible[selected], dlStatus, renderer, fontLarge, fontSmall);
+                downloadNro(*visible[selected], dlStatus, renderer, fontLarge, fontSmall, darkMode);
             }
         }
 
-        SDL_SetRenderDrawColor(renderer, 242, 242, 242, 255);
+        scrollOffset += (targetScroll - scrollOffset) * 0.25f;
+        if (fabs(targetScroll - scrollOffset) < 0.5f) scrollOffset = targetScroll;
+
+        SDL_Color bgCol = darkMode ? SDL_Color{ 28, 28, 30, 255 } : SDL_Color{ 242, 242, 242, 255 };
+        SDL_Color sidebarCol = darkMode ? SDL_Color{ 215, 95, 0, 255 } : SDL_Color{ 255, 123, 0, 255 };
+        SDL_Color cardCol = darkMode ? SDL_Color{ 44, 44, 46, 255 } : SDL_Color{ 255, 255, 255, 255 };
+        SDL_Color textPrimary = darkMode ? SDL_Color{ 245, 245, 247, 255 } : SDL_Color{ 45, 45, 45, 255 };
+        SDL_Color textSecondary = darkMode ? SDL_Color{ 165, 165, 175, 255 } : SDL_Color{ 110, 110, 110, 255 };
+
+        SDL_SetRenderDrawColor(renderer, bgCol.r, bgCol.g, bgCol.b, 255);
         SDL_RenderClear(renderer);
 
         SDL_Rect sidebar = { 0, 0, 250, 720 };
-        SDL_SetRenderDrawColor(renderer, 255, 123, 0, 255);
+        SDL_SetRenderDrawColor(renderer, sidebarCol.r, sidebarCol.g, sidebarCol.b, 255);
         SDL_RenderFillRect(renderer, &sidebar);
 
         drawText(renderer, fontLarge, "Backup eShop", 25, 40, { 255, 255, 255, 255 });
 
         for (size_t t = 0; t < tabs.size(); t++) {
-            int tabY = 110 + (t * 60);
+            int tabY = 110 + (t * 56);
             if ((int)t == activeTabIdx) {
-                if (sidebarFocused) {
-                    SDL_Rect focusRing = { 15, tabY - 5, 220, 58 };
+                if (focusZone == 0) {
+                    SDL_Rect focusRing = { 15, tabY - 5, 220, 56 };
                     SDL_SetRenderDrawColor(renderer, 0, 195, 227, 255);
                     SDL_RenderFillRect(renderer, &focusRing);
                 }
-                SDL_Rect activePill = { 20, tabY, 210, 48 };
-                SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+                SDL_Rect activePill = { 20, tabY, 210, 46 };
+                SDL_SetRenderDrawColor(renderer, cardCol.r, cardCol.g, cardCol.b, 255);
                 SDL_RenderFillRect(renderer, &activePill);
-                drawText(renderer, fontSmall, tabs[t].c_str(), 35, tabY + 13, { 255, 123, 0, 255 });
+                drawText(renderer, fontSmall, tabs[t].c_str(), 35, tabY + 12, { 255, 123, 0, 255 });
             }
             else {
-                drawText(renderer, fontSmall, tabs[t].c_str(), 35, tabY + 13, { 255, 255, 255, 255 });
+                drawText(renderer, fontSmall, tabs[t].c_str(), 35, tabY + 12, { 255, 255, 255, 255 });
             }
         }
 
-        std::string headerText = tabs[activeTabIdx] + " Homebrew Software";
-        drawText(renderer, fontLarge, headerText.c_str(), 290, 35, { 45, 45, 45, 255 });
-        drawText(renderer, fontSmall, statusMsg.c_str(), 290, 75, { 110, 110, 110, 255 });
+        drawText(renderer, fontLarge, tabs[activeTabIdx].c_str(), 290, 35, textPrimary);
+        drawText(renderer, fontSmall, statusMsg.c_str(), 290, 75, textSecondary);
+
+        if (focusZone == 2) {
+            SDL_Rect themeRing = { 1085, 25, 170, 50 };
+            SDL_SetRenderDrawColor(renderer, 0, 195, 227, 255);
+            SDL_RenderFillRect(renderer, &themeRing);
+        }
+        SDL_Rect themePill = { 1090, 30, 160, 40 };
+        SDL_SetRenderDrawColor(renderer, cardCol.r, cardCol.g, cardCol.b, 255);
+        SDL_RenderFillRect(renderer, &themePill);
+        drawText(renderer, fontSmall, darkMode ? "Theme: Dark" : "Theme: Light", 1110, 39, textPrimary);
+
+        SDL_Rect gridViewport = { 255, 115, 1020, 545 };
+        SDL_RenderSetClipRect(renderer, &gridViewport);
 
         for (size_t i = 0; i < visible.size(); i++) {
             int col = i % 3;
             int row = i / 3;
             int cardX = 290 + (col * 315);
-            int cardY = 130 + (row * 255);
+            int cardY = 130 + (row * 255) - (int)scrollOffset;
             int cardW = 295;
             int cardH = 230;
 
-            if (!sidebarFocused && (int)i == selected) {
+            if (cardY + cardH < 110 || cardY > 665) continue;
+
+            if (focusZone == 1 && (int)i == selected) {
                 SDL_Rect border = { cardX - 5, cardY - 5, cardW + 10, cardH + 10 };
                 SDL_SetRenderDrawColor(renderer, 0, 195, 227, 255);
                 SDL_RenderFillRect(renderer, &border);
             }
 
             SDL_Rect card = { cardX, cardY, cardW, cardH };
-            SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+            SDL_SetRenderDrawColor(renderer, cardCol.r, cardCol.g, cardCol.b, 255);
             SDL_RenderFillRect(renderer, &card);
 
             SDL_Rect banner = { cardX, cardY, cardW, 130 };
@@ -528,28 +659,47 @@ int main(int argc, char* argv[]) {
                 drawText(renderer, fontSmall, visible[i]->title.c_str(), cardX + 15, cardY + 55, { 255, 255, 255, 255 });
             }
 
-            drawText(renderer, fontSmall, visible[i]->title.c_str(), cardX + 15, cardY + 148, { 45, 45, 45, 255 });
+            drawText(renderer, fontSmall, visible[i]->title.c_str(), cardX + 15, cardY + 148, textPrimary);
 
             std::string meta = visible[i]->developer + " - v" + visible[i]->version;
-            drawText(renderer, fontSmall, meta.c_str(), cardX + 15, cardY + 183, { 120, 120, 120, 255 });
+            drawText(renderer, fontSmall, meta.c_str(), cardX + 15, cardY + 183, textSecondary);
+        }
+
+        SDL_RenderSetClipRect(renderer, NULL);
+
+        if (maxScroll > 0.0f) {
+            int trackX = 1255;
+            int trackY = 130;
+            int trackH = 510;
+            SDL_Rect track = { trackX, trackY, 6, trackH };
+            SDL_SetRenderDrawColor(renderer, cardCol.r, cardCol.g, cardCol.b, 255);
+            SDL_RenderFillRect(renderer, &track);
+
+            int thumbH = (int)(trackH * (510.0f / (510.0f + maxScroll)));
+            if (thumbH < 40) thumbH = 40;
+            int thumbY = trackY + (int)((trackH - thumbH) * (scrollOffset / maxScroll));
+            SDL_Rect thumb = { trackX, thumbY, 6, thumbH };
+            SDL_SetRenderDrawColor(renderer, 255, 123, 0, 255);
+            SDL_RenderFillRect(renderer, &thumb);
         }
 
         if (showDetails && !visible.empty()) {
             SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
-            SDL_SetRenderDrawColor(renderer, 0, 0, 0, 160);
+            SDL_SetRenderDrawColor(renderer, 0, 0, 0, 175);
             SDL_Rect dim = { 0, 0, 1280, 720 };
             SDL_RenderFillRect(renderer, &dim);
 
             SDL_Rect modal = { 340, 170, 600, 360 };
-            SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+            SDL_SetRenderDrawColor(renderer, cardCol.r, cardCol.g, cardCol.b, 255);
             SDL_RenderFillRect(renderer, &modal);
 
-            drawText(renderer, fontLarge, visible[selected]->title.c_str(), 370, 200, { 45, 45, 45, 255 });
+            drawText(renderer, fontLarge, visible[selected]->title.c_str(), 370, 200, textPrimary);
             drawText(renderer, fontSmall, visible[selected]->developer.c_str(), 370, 245, { 255, 123, 0, 255 });
-            drawText(renderer, fontSmall, visible[selected]->description.c_str(), 370, 285, { 70, 70, 70, 255 }, 540);
+            drawText(renderer, fontSmall, visible[selected]->description.c_str(), 370, 285, textSecondary, 540);
 
             if (!dlStatus.empty()) {
-                drawText(renderer, fontSmall, dlStatus.c_str(), 370, 415, { 0, 150, 80, 255 }, 540);
+                SDL_Color okCol = darkMode ? SDL_Color{ 50, 215, 110, 255 } : SDL_Color{ 0, 150, 80, 255 };
+                drawText(renderer, fontSmall, dlStatus.c_str(), 370, 415, okCol, 540);
             }
 
             SDL_Rect dlBtn = { 370, 465, 230, 40 };
@@ -557,10 +707,10 @@ int main(int argc, char* argv[]) {
             SDL_RenderFillRect(renderer, &dlBtn);
             drawText(renderer, fontSmall, "Press [Y] to Download", 385, 474, { 255, 255, 255, 255 });
 
-            drawText(renderer, fontSmall, "Press [B] to Close", 630, 474, { 120, 120, 120, 255 });
+            drawText(renderer, fontSmall, "Press [B] to Close", 630, 474, textSecondary);
         }
 
-        drawText(renderer, fontSmall, "[D-Pad/Stick] Navigate   [A] Details   [X] Refresh   [+] Exit", 290, 675, { 90, 90, 90, 255 });
+        drawText(renderer, fontSmall, "[D-Pad/Stick] Navigate   [A] Select   [X] Refresh   [+] Exit", 290, 675, textSecondary);
 
         SDL_RenderPresent(renderer);
     }

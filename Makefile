@@ -43,9 +43,9 @@ SOURCES		:=	source
 DATA		:=	data
 INCLUDES	:=	include
 
-APP_TITLE	:=	Switcheshop
+APP_TITLE	:=	Backup eShop
 APP_AUTHOR	:=	StrongEnough
-APP_VERSION	:=	0.1.0
+APP_VERSION	:=	0.3.0
 
 #ROMFS	:=	romfs
 
