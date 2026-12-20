@@ -96,6 +96,17 @@ CATALOG = [
         "icon": "nxthemesinjector.png",
         "description": "A custom theme installer",
         "color": "#000000"
+    },
+    {
+        "id": "gd",
+        "title": "Geometry Dash",
+        "developer": "NaGaa95",
+        "version": "1.0.4",
+        "category": "Games",
+        "filename": "gdash_nx.nro",
+        "icon": "gd.png",
+        "description": "A Geometry Dash loader for the switch.",
+        "color": "#074E6A"
     }
 ]
 
