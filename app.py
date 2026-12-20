@@ -52,6 +52,17 @@ CATALOG = [
         "icon": "switcheshop.png",
         "description": "Latest version of Switcheshop.",
         "color": "#FFA500"
+    },
+    {
+        "id": "test",
+        "title": "test",
+        "developer": "StrongEnough",
+        "version": "0.0.0",
+        "category": "Utilities",
+        "filename": "Switcheshop.nro",
+        "icon": "jksv.png",
+        "description": "Latest version of Switcheshop.",
+        "color": "#FFA500"
     }
 ]
 
