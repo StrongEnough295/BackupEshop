@@ -46,7 +46,7 @@ CATALOG = [
         "id": "hb-appstore",
         "title": "Homebrew App Store",
         "developer": "4TU Team",
-        "version": "2.3.2-fix",
+        "version": "2.3.2",
         "category": "Utilities",
         "filename": "appstore.nro",
         "icon": "appstore.png",
