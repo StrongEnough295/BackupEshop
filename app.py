@@ -1,5 +1,6 @@
 import os
 import json
+import urllib.request
 from flask import Flask, jsonify, send_from_directory, abort
 
 app = Flask(__name__)
@@ -7,6 +8,9 @@ BASE_DIR = os.path.dirname(__file__)
 DOWNLOAD_FOLDER = os.path.join(BASE_DIR, "downloads")
 ICON_FOLDER = os.path.join(BASE_DIR, "icons")
 STATS_FILE = os.path.join(BASE_DIR, "downloads_count.json")
+
+UPSTASH_URL = os.environ.get("UPSTASH_REDIS_REST_URL", "").rstrip("/")
+UPSTASH_TOKEN = os.environ.get("UPSTASH_REDIS_REST_TOKEN", "")
 
 os.makedirs(DOWNLOAD_FOLDER, exist_ok=True)
 os.makedirs(ICON_FOLDER, exist_ok=True)
@@ -146,7 +150,29 @@ CATALOG = [
     }
 ]
 
+def upstash_cmd(args):
+    if not UPSTASH_URL or not UPSTASH_TOKEN:
+        return None
+    try:
+        req = urllib.request.Request(
+            UPSTASH_URL,
+            data=json.dumps(args).encode("utf-8"),
+            headers={
+                "Authorization": f"Bearer {UPSTASH_TOKEN}",
+                "Content-Type": "application/json"
+            },
+            method="POST"
+        )
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            return json.loads(resp.read().decode("utf-8")).get("result")
+    except Exception:
+        return None
+
 def load_counts():
+    if UPSTASH_URL and UPSTASH_TOKEN:
+        res = upstash_cmd(["HGETALL", "eshop_downloads"])
+        if isinstance(res, list):
+            return {res[i]: int(res[i + 1]) for i in range(0, len(res), 2)}
     if not os.path.isfile(STATS_FILE):
         return {}
     try:
@@ -155,7 +181,12 @@ def load_counts():
     except Exception:
         return {}
 
-def save_counts(counts):
+def increment_count(filename):
+    if UPSTASH_URL and UPSTASH_TOKEN:
+        upstash_cmd(["HINCRBY", "eshop_downloads", filename, 1])
+        return
+    counts = load_counts()
+    counts[filename] = counts.get(filename, 0) + 1
     try:
         with open(STATS_FILE, "w") as f:
             json.dump(counts, f, indent=2)
@@ -186,9 +217,7 @@ def download_file(filename):
     file_path = os.path.join(DOWNLOAD_FOLDER, safe_name)
     if not os.path.isfile(file_path):
         abort(404)
-    counts = load_counts()
-    counts[safe_name] = counts.get(safe_name, 0) + 1
-    save_counts(counts)
+    increment_count(safe_name)
     return send_from_directory(DOWNLOAD_FOLDER, safe_name, as_attachment=True)
 
 if __name__ == "__main__":
