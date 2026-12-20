@@ -114,7 +114,7 @@ CATALOG = [
         "developer": "BernardoGiordano",
         "version": "5.3.0",
         "category": "Save Managers",
-        "filename": "checkpoint.nro",
+        "filename": "Checkpoint.nro",
         "icon": "checkpoint.png",
         "description": "A fast and simple homebrew save management framework for 3DS and Switch, written in C++.",
         "color": "#CFF4F1"
