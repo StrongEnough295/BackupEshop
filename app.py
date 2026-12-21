@@ -158,6 +158,17 @@ CATALOG = [
         "icon": "linkonline.png",
         "description": "Linkalho is an homebrew app that will link NNID accounts offline. It links (or unlinks) existing accounts so you won't lose your saves. This app does not create new accounts. If you create a new account and want to link it, just re-run the app.",
         "color": "#081B29"
+    },
+    {
+        "id": "oot",
+        "title": "Shipwright-Switch",
+        "developer": "HarbourMasters",
+        "version": "8.0.6-1",
+        "category": "Games",
+        "filename": "SoH-MacReady-Golf-Switch-Rev1.zip",
+        "icon": "oot.png",
+        "description": "The Legend of Zelda: Ocarina of Time native port for the Nintendo Switch. Requires your own rom and the PC files.",
+        "color": "#75A3F5"
     }
 ]
 
