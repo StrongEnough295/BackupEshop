@@ -147,6 +147,17 @@ CATALOG = [
         "icon": "moddownloader.png",
         "description": "A switch homebrew which downloads mods from gamebanana.",
         "color": "#FFF1BE"
+    },
+    {
+        "id": "linkonline",
+        "title": "Linkalho",
+        "developer": "rrocha & Impeeza",
+        "version": "2.0.2",
+        "category": "Utilities",
+        "filename": "Linkalho.nro",
+        "icon": "linkonline.png",
+        "description": "Linkalho is an homebrew app that will link NNID accounts offline. It links (or unlinks) existing accounts so you won't lose your saves. This app does not create new accounts. If you create a new account and want to link it, just re-run the app.",
+        "color": "#081B29"
     }
 ]
 
