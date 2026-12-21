@@ -136,6 +136,17 @@ CATALOG = [
         "icon": "modmanager.png",
         "description": "SimpleModManager is an homebrew app for the Nintendo Switch CFW : Atmosphere. It allows to manage your mods (via LayeredFS).",
         "color": "#67B83C"
+    },
+    {
+        "id": "moddownloader",
+        "title": "SimpleModDownloader",
+        "developer": "PoloNX",
+        "version": "2.3.0",
+        "category": "Utilities",
+        "filename": "SimpleModDownloader.nro",
+        "icon": "moddownloader.png",
+        "description": "A switch homebrew which downloads mods from gamebanana.",
+        "color": "#FFF1BE"
     }
 ]
 
