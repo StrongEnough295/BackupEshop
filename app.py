@@ -1,4 +1,5 @@
 import os
+import ssl
 import json
 import urllib.request
 from flask import Flask, jsonify, send_from_directory, abort
@@ -9,8 +10,8 @@ DOWNLOAD_FOLDER = os.path.join(BASE_DIR, "downloads")
 ICON_FOLDER = os.path.join(BASE_DIR, "icons")
 STATS_FILE = os.path.join(BASE_DIR, "downloads_count.json")
 
-UPSTASH_URL = os.environ.get("UPSTASH_REDIS_REST_URL", "").rstrip("/")
-UPSTASH_TOKEN = os.environ.get("UPSTASH_REDIS_REST_TOKEN", "")
+UPSTASH_URL = os.environ.get("UPSTASH_REDIS_REST_URL", "").strip().rstrip("/")
+UPSTASH_TOKEN = os.environ.get("UPSTASH_REDIS_REST_TOKEN", "").strip()
 
 os.makedirs(DOWNLOAD_FOLDER, exist_ok=True)
 os.makedirs(ICON_FOLDER, exist_ok=True)
@@ -176,6 +177,7 @@ def upstash_cmd(args):
     if not UPSTASH_URL or not UPSTASH_TOKEN:
         return None
     try:
+        ctx = ssl.create_default_context()
         req = urllib.request.Request(
             UPSTASH_URL,
             data=json.dumps(args).encode("utf-8"),
@@ -185,9 +187,10 @@ def upstash_cmd(args):
             },
             method="POST"
         )
-        with urllib.request.urlopen(req, timeout=5) as resp:
+        with urllib.request.urlopen(req, context=ctx, timeout=5) as resp:
             return json.loads(resp.read().decode("utf-8")).get("result")
-    except Exception:
+    except Exception as e:
+        print("Upstash error:", e, flush=True)
         return None
 
 def load_counts():
@@ -205,8 +208,9 @@ def load_counts():
 
 def increment_count(filename):
     if UPSTASH_URL and UPSTASH_TOKEN:
-        upstash_cmd(["HINCRBY", "eshop_downloads", filename, 1])
-        return
+        res = upstash_cmd(["HINCRBY", "eshop_downloads", filename, 1])
+        if res is not None:
+            return
     counts = load_counts()
     counts[filename] = counts.get(filename, 0) + 1
     try:
@@ -214,6 +218,16 @@ def increment_count(filename):
             json.dump(counts, f, indent=2)
     except Exception:
         pass
+
+@app.route("/api/storage-status")
+def storage_status():
+    has_vars = bool(UPSTASH_URL and UPSTASH_TOKEN)
+    ping = upstash_cmd(["PING"]) if has_vars else None
+    return jsonify({
+        "upstash_env_vars_set": has_vars,
+        "upstash_ping": ping,
+        "mode": "upstash_persistent" if ping == "PONG" else "local_ephemeral_disk"
+    })
 
 @app.route("/api/catalog")
 def api_catalog():
