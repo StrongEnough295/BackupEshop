@@ -127,17 +127,6 @@ CATALOG = [
         "color": "#CFF4F1"
     },
     {
-        "id": "cyberfoil",
-        "title": "Cyberfoil",
-        "developer": "luketanti",
-        "version": "1.5.1",
-        "category": "Utilities",
-        "filename": "cyberfoil.nro",
-        "icon": "cyberfoil.png",
-        "description": "Simple homebrew file installer",
-        "color": "#000000"
-    },
-    {
         "id": "modmanager",
         "title": "SimpleModManager",
         "developer": "nadrino",
