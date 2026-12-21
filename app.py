@@ -220,6 +220,21 @@ def increment_count(filename):
     except Exception:
         pass
 
+def load_added_timestamps():
+    now = int(time.time())
+    if UPSTASH_URL and UPSTASH_TOKEN:
+        res = upstash_cmd(["HGETALL", "eshop_added_at"])
+        if isinstance(res, list):
+            stamps = {res[i]: int(res[i + 1]) for i in range(0, len(res), 2)}
+            for idx, item in enumerate(CATALOG):
+                if item["id"] not in stamps:
+                    ts = now + idx
+                    upstash_cmd(["HSETNX", "eshop_added_at", item["id"], ts])
+                    stamps[item["id"]] = ts
+            return stamps
+    return {item["id"]: idx for idx, item in enumerate(CATALOG)}
+
+
 @app.route("/api/storage-status")
 def storage_status():
     has_vars = bool(UPSTASH_URL and UPSTASH_TOKEN)
@@ -233,10 +248,12 @@ def storage_status():
 @app.route("/api/catalog")
 def api_catalog():
     counts = load_counts()
+    stamps = load_added_timestamps()
     result = []
     for item in CATALOG:
         entry = dict(item)
         entry["downloads"] = counts.get(item["filename"], 0)
+        entry["added_at"] = stamps.get(item["id"], 0)
         result.append(entry)
     return jsonify(result)
 
