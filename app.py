@@ -171,6 +171,17 @@ CATALOG = [
         "icon": "oot.png",
         "description": "The Legend of Zelda: Ocarina of Time native port for the Nintendo Switch. Requires your own rom and the PC files.",
         "color": "#75A3F5"
+    },
+    {
+        "id": "moon",
+        "title": "Moonlight",
+        "developer": "XITRIX",
+        "version": "1.5.0",
+        "category": "Mods & Stuff",
+        "filename": "Moonlight-Switch.nro",
+        "icon": "moonlight.png",
+        "description": "Moonlight-Switch is a port of Moonlight Game Streaming Project for Nintendo Switch and Nintendo Switch 2.",
+        "color": "#D4EFEA"
     }
 ]
 
