@@ -194,7 +194,7 @@ CATALOG = [
         "description": "DK64Recomp-NX is an unofficial port of Donkey Kong 64 (Nintendo 64, 1999) to the Nintendo Switch (homebrew). The game's MIPS code is translated to C ahead of time by a static recompiler, the N64 system it runs on is reimplemented natively, and its graphics are drawn with GLideN64 on OpenGL. There is no CPU emulation.",
         "color": "#F04E23"
     },
-        {
+         {
         "id": "90dns",
         "title": "90DNS Tester",
         "developer": "meganukebmp",
@@ -204,6 +204,17 @@ CATALOG = [
         "icon": "90dns.jpg",
         "description": "A simple switch homebrew that does DNS resolution to see if we reach Nintendo's servers. This works with DNS MITM and 90DNS.",
         "color": "#000000"
+    },
+    {
+        "id": "dbi",
+        "title": "DBI",
+        "developer": "rashevskyv",
+        "version": "921",
+        "category": "Tools",
+        "filename": "dbi.zip",
+        "icon": "dbi.png",
+        "description": "The ultimate Nintendo Switch homebrew tool. This project provides high-quality translations for 22+ languages, ensuring that every Switch user can enjoy DBI in their native tongue.",
+        "color": "#262626"
     }
 ]
 
