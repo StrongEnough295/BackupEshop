@@ -201,9 +201,9 @@ CATALOG = [
         "version": "1.1.0",
         "category": "Utilities",
         "filename": "Switch_90DNS_tester.nro",
-        "icon": "90dns.png",
+        "icon": "90dns.jpg",
         "description": "A simple switch homebrew that does DNS resolution to see if we reach Nintendo's servers. This works with DNS MITM and 90DNS.",
-        "color": "#004000"
+        "color": "#000000"
     }
 ]
 
