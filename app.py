@@ -22,7 +22,7 @@ CATALOG = [
         "id": "eshoplatest",
         "title": "Backup eShop",
         "developer": "StrongEnough",
-        "version": "0.4.1",
+        "version": "0.5.0",
         "category": "Utilities",
         "filename": "Switcheshop.nro",
         "icon": "switcheshop.png",
@@ -191,7 +191,7 @@ CATALOG = [
         "category": "Games",
         "filename": "DK64Recomp-NX-v1.1.2.zip",
         "icon": "dk64.png",
-        "description": "DK64Recomp-NX is an unofficial port of Donkey Kong 64 (Nintendo 64, 1999) to the Nintendo Switch (homebrew). The game's MIPS code is translated to C ahead of time by a static recompiler, the N64 system it runs on is reimplemented natively, and its graphics are drawn with GLideN64 on OpenGL. There is no CPU emulation.",
+        "description": "DK64Recomp-NX is an unofficial port of Donkey Kong 64 (Nintendo 64, 1999) to the Nintendo Switch (homebrew). The game's MIPS code is translated to C ahead of time by a static recompiler, the N64 system it runs on is reimplemented natively, and its graphics are drawn with GLideN64 on OpenGL. There is no CPU emulation. Requires your own Donkey Kong 64 (USA).z64 Rom.",
         "color": "#F04E23"
     },
          {
