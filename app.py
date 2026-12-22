@@ -182,6 +182,17 @@ CATALOG = [
         "icon": "moonlight.png",
         "description": "Moonlight-Switch is a port of Moonlight Game Streaming Project for Nintendo Switch and Nintendo Switch 2.",
         "color": "#D4EFEA"
+    },
+    {
+        "id": "dk64",
+        "title": "DK64Recomp",
+        "developer": "Trinalord777",
+        "version": "1.1.2",
+        "category": "Games",
+        "filename": "DK64Recomp-NX-v1.1.2.zip",
+        "icon": "dk64.png",
+        "description": "DK64Recomp-NX is an unofficial port of Donkey Kong 64 (Nintendo 64, 1999) to the Nintendo Switch (homebrew). The game's MIPS code is translated to C ahead of time by a static recompiler, the N64 system it runs on is reimplemented natively, and its graphics are drawn with GLideN64 on OpenGL. There is no CPU emulation.",
+        "color": "#F04E23"
     }
 ]
 
