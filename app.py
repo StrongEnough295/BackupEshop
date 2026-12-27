@@ -215,6 +215,28 @@ CATALOG = [
         "icon": "dbi.png",
         "description": "The ultimate Nintendo Switch homebrew tool. This project provides high-quality translations for 22+ languages, ensuring that every Switch user can enjoy DBI in their native tongue.",
         "color": "#262626"
+    },
+    {
+        "id": "payload",
+        "title": "Reboot to Payload",
+        "developer": "Atmosphere-NX",
+        "version": "1.0.0",
+        "category": "Tools",
+        "filename": "reboot_to_payload.nro",
+        "icon": "payload.png",
+        "description": "Reboots your switch to the hekate payload.",
+        "color": "#303242"
+    },
+    {
+        "id": "daybreak",
+        "title": "Daybreak",
+        "developer": "Atmosphere-NX",
+        "version": "1.0.0",
+        "category": "Tools",
+        "filename": "daybreak.nro",
+        "icon": "daybreak.png",
+        "description": "A Nintendo Switch safe firmware updater.",
+        "color": "#303242"
     }
 ]
 
